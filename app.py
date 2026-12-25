@@ -41,6 +41,12 @@ def index():
     return render_template("index.html")
 
 
+@app.route("/favicon.ico")
+def favicon():
+    """Avoid noisy 404 errors when browsers request a favicon."""
+    return "", 204
+
+
 @app.route("/items", methods=["GET"])
 def get_items():
     """Return all coffee items sorted by vote count in descending order."""
@@ -110,7 +116,7 @@ def handle_not_found(error: HTTPException):
     """Return JSON 404 errors for API endpoints."""
     if request.path.startswith("/items"):
         return jsonify({"error": "Coffee item not found"}), 404
-    return jsonify({"error": "Resource not found"}), 404
+    return jsonify({"error": "Resource not found", "path": request.path}), 404
 
 
 @app.errorhandler(405)
