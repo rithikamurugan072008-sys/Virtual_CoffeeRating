@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Coffee Rating — Vote for Your Favorite Coffee</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <!-- Navigation Bar -->
+  <header class="site-header" id="top">
+    <div class="container nav-container">
+      <a href="#home" class="brand" aria-label="Coffee Rating Home">
+        <span class="brand-icon" aria-hidden="true">☕</span>
+        <span class="brand-text">Coffee Rating</span>
+      </a>
+
+      <button
+        class="nav-toggle"
+        id="navToggle"
+        type="button"
+        aria-label="Toggle navigation menu"
+        aria-expanded="false"
+        aria-controls="navMenu"
+      >
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav class="nav-menu" id="navMenu" aria-label="Primary navigation">
+        <a href="#home" class="nav-link">Home</a>
+        <a href="#coffee" class="nav-link">Coffee</a>
+        <a href="#leaderboard" class="nav-link">Leaderboard</a>
+        <a href="#about" class="nav-link">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+      <div class="hero-bg" aria-hidden="true"></div>
+      <div class="hero-overlay" aria-hidden="true"></div>
+
+      <div class="container hero-content">
+        <div class="hero-text">
+          <span class="hero-eyebrow">Community Brew Poll</span>
+          <h1 class="hero-title">☕ Coffee Rating</h1>
+          <p class="hero-subtitle">
+            Vote for your favorite coffee and see which one becomes the community favorite!
+          </p>
+          <div class="hero-actions">
+            <a href="#coffee" class="btn btn-primary">Start Voting</a>
+            <a href="#leaderboard" class="btn btn-secondary">View Leaderboard</a>
+          </div>
+
+          <div class="hero-stats" aria-live="polite">
+            <div class="stat-pill">
+              <span class="stat-value" id="statTotalVotes">—</span>
+              <span class="stat-label">Total Votes</span>
+            </div>
+            <div class="stat-pill">
+              <span class="stat-value" id="statCoffeeCount">—</span>
+              <span class="stat-label">Coffee Picks</span>
+            </div>
+            <div class="stat-pill stat-pill-leader">
+              <span class="stat-value" id="statLeader">No votes yet</span>
+              <span class="stat-label" id="statLeaderLabel">Top Pick</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-media">
+          <div class="hero-image-frame">
+            <img
+              src="{{ url_for('static', filename='images/hero-coffee.jpg') }}"
+              alt="Freshly poured cappuccino with latte art and roasted coffee beans"
+              class="hero-image"
+              onerror="this.closest('.hero-image-frame').classList.add('img-fallback')"
+            />
+            <div class="hero-float-badge" aria-hidden="true">
+              <span class="float-badge-icon">🏆</span>
+              <div>
+                <strong>Live SQLite Tally</strong>
+                <span>Every vote saved instantly</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Status / Notification Banner -->
+    <div class="toast-region" aria-live="polite" aria-atomic="true">
+      <div class="toast" id="toast" role="status" hidden></div>
+    </div>
+
+    <!-- Coffee Voting Section -->
+    <section class="section coffee-section" id="coffee">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">Cast Your Vote</span>
+          <h2 class="section-title">Choose Your Favorite Coffee</h2>
+          <p class="section-subtitle">
+            Click Vote on any brew below. Rankings automatically re-sort using live counts from the SQLite database.
+          </p>
+        </div>
+
+        <!-- Inline alert if initial load fails -->
+        <div class="inline-alert" id="loadError" role="alert" hidden>
+          <span>Unable to load coffee items right now. Please check that the server is running and try again.</span>
+          <button type="button" class="btn btn-retry" id="retryLoadBtn">Retry</button>
+        </div>
+
+        <!-- Coffee Cards Grid -->
+        <div class="coffee-grid" id="coffeeGrid" aria-live="polite">
+          <!-- Cards rendered dynamically by app.js from GET /items -->
+          <div class="loading-state">
+            <span class="spinner" aria-hidden="true"></span>
+            <p>Brewing fresh rankings...</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Leaderboard Section -->
+    <section class="section leaderboard-section" id="leaderboard">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">Live Standings</span>
+          <h2 class="section-title">🏆 Coffee Leaderboard</h2>
+          <p class="section-subtitle">
+            Real-time community standings ordered directly by database vote counts.
+          </p>
+        </div>
+
+        <div class="leaderboard-card">
+          <div class="leaderboard-list" id="leaderboardList">
+            <div class="loading-state">
+              <span class="spinner" aria-hidden="true"></span>
+              <p>Loading leaderboard...</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- About Section -->
+    <section class="section about-section" id="about">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">How It Works</span>
+          <h2 class="section-title">Built for Accuracy &amp; Speed</h2>
+          <p class="section-subtitle">
+            Coffee Rating combines a clean editorial interface with a real Flask REST API and persistent SQLite database.
+          </p>
+        </div>
+
+        <div class="about-grid">
+          <article class="about-card">
+            <div class="about-icon" aria-hidden="true">⚡</div>
+            <h3>Instant Live Voting</h3>
+            <p>
+              Every click sends an asynchronous Fetch API <code>POST</code> request to update counts and re-sort rankings with zero page reloads.
+            </p>
+          </article>
+
+          <article class="about-card">
+            <div class="about-icon" aria-hidden="true">🗄️</div>
+            <h3>Persistent SQLite Storage</h3>
+            <p>
+              Votes are stored permanently on disk in SQLite so your community leaderboard stays intact even after server restarts.
+            </p>
+          </article>
+
+          <article class="about-card">
+            <div class="about-icon" aria-hidden="true">🔒</div>
+            <h3>Atomic Vote Counting</h3>
+            <p>
+              Rapid repeated clicks are safely handled via atomic SQL <code>UPDATE ... SET votes = votes + 1</code> queries and validated with 404 responses.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-content">
+      <div class="footer-brand">
+        <p class="footer-title">☕ Coffee Rating</p>
+        <p class="footer-tagline">Vote. Sip. Enjoy.</p>
+      </div>
+      <p class="footer-meta">Full Stack Web Development Project</p>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</body>
+</html>
