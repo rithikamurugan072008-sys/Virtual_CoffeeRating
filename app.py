@@ -10,9 +10,13 @@ import sqlite3
 from flask import Flask, jsonify, render_template, request
 from werkzeug.exceptions import HTTPException
 
-from init_db import DATABASE_PATH, init_db
+from init_db import BASE_DIR, DATABASE_PATH, init_db
 
-app = Flask(__name__)
+app = Flask(
+    __name__,
+    template_folder=str(BASE_DIR / "templates"),
+    static_folder=str(BASE_DIR / "static"),
+)
 app.config["DATABASE"] = DATABASE_PATH
 
 # Ensure the schema exists and initial coffees are seeded on first run,
@@ -22,7 +26,10 @@ init_db(Path(app.config["DATABASE"]))
 
 def get_db_connection() -> sqlite3.Connection:
     """Open a configured SQLite connection with dictionary-like row access."""
-    conn = sqlite3.connect(app.config["DATABASE"], timeout=10.0)
+    db_path = Path(app.config["DATABASE"])
+    if not db_path.exists():
+        init_db(db_path)
+    conn = sqlite3.connect(db_path, timeout=10.0)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA busy_timeout = 5000;")
     return conn
